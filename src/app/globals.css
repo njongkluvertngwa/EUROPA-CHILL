@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-playfair: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-jakarta: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+body {
+  background-color: #060709;
+  color: #F8FAFC;
+  font-family: var(--font-jakarta);
+  overflow-x: hidden;
+}
+
+/* Cold and light selection */
+::selection {
+  background-color: rgba(226, 232, 240, 0.2);
+  color: #FFFFFF;
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Sleek Cold Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1A1D26;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2D3342;
+}
+
+/* Utility to hide scrollbar on horizontal scrollers */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Cold and light frosted glass panels on sweet dark backgrounds */
+.frost-panel {
+  background: rgba(12, 13, 17, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.frost-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.frost-panel-hover:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(16, 18, 24, 0.85);
+}
+
+/* Subtle cold light glow */
+.frost-glow {
+  box-shadow: 0 0 35px -8px rgba(226, 232, 240, 0.06);
+}
+
+/* Muted champagne accent text */
+.text-champagne-gradient {
+  background: linear-gradient(135deg, #F8FAFC 0%, #DFD2B5 50%, #CBB37E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Europa's new night-lounge palette: ink, plum, and warm champagne. */
+:root {
+  --night-ink: #09080d;
+  --night-plum: #17101a;
+  --glass-edge: rgba(255, 239, 218, 0.17);
+  --glass-fill: rgba(28, 20, 29, 0.52);
+  --champagne-light: #f3d8a0;
+}
+
+body {
+  background-color: var(--night-ink);
+  background-image: radial-gradient(ellipse at 50% -20%, rgba(116, 64, 100, 0.22), transparent 55%);
+}
+
+.bg-obsidian-950 {
+  background-color: var(--night-ink);
+  background-image: radial-gradient(ellipse at 80% 0%, rgba(98, 55, 83, 0.12), transparent 42%);
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(37, 25, 39, 0.48) 46%, rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3), inset 0 1px rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.glass-card {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.075), rgba(31, 23, 33, 0.52) 60%, rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 239, 218, 0.11);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 350ms ease, box-shadow 350ms ease, background 350ms ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(243, 216, 160, 0.3);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.32), 0 0 36px rgba(180, 120, 147, 0.08), inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: orb-drift 14s ease-in-out infinite alternate;
+}
+
+.motion-rise {
+  animation: rise-in 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.motion-delay-1 { animation-delay: 120ms; }
+.motion-delay-2 { animation-delay: 240ms; }
+.motion-delay-3 { animation-delay: 360ms; }
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes orb-drift {
+  from { transform: translate3d(-14px, -10px, 0) scale(0.94); }
+  to { transform: translate3d(24px, 18px, 0) scale(1.08); }
+}
+
+@keyframes shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -40% 0; }
+}
+
+:focus-visible {
+  outline: 2px solid rgba(243, 216, 160, 0.9);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
