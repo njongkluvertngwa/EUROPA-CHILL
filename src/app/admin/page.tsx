@@ -139,7 +139,7 @@ export default function AdminDashboardPage() {
                 <p className="font-serif text-3xl font-bold text-ivory mt-1">{data.stats.total_reservations}</p>
               </div>
               <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10">
-                <span className="text-[11px] text-ice-400 uppercase">Paid Revenue (Fapshi)</span>
+                <span className="text-[11px] text-ice-400 uppercase">Paid Revenue (Sandbox)</span>
                 <p className="font-serif text-3xl font-bold text-emeraldSage-400 mt-1">
                   {formatFCFA(data.stats.paid_revenue_fcfa)}
                 </p>

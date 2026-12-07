@@ -56,7 +56,7 @@ def init_db() -> None:
                 total_fcfa INTEGER NOT NULL,
                 payment_method TEXT NOT NULL,
                 payment_status TEXT NOT NULL DEFAULT 'PENDING',
-                fapshi_trans_id TEXT,
+                gateway_trans_id TEXT,
                 order_notes TEXT,
                 status TEXT NOT NULL DEFAULT 'RECEIVED',
                 created_at TEXT NOT NULL
@@ -114,6 +114,15 @@ def init_db() -> None:
             );
             """
         )
+
+        # Migrate databases created by the previous payment integration.
+        order_columns = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(orders)").fetchall()
+        }
+        if "gateway_trans_id" not in order_columns:
+            conn.execute("ALTER TABLE orders ADD COLUMN gateway_trans_id TEXT")
+            order_columns.add("gateway_trans_id")
 
         # Seed initial admin only if no admin exists
         existing_admin = conn.execute(

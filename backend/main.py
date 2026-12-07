@@ -12,9 +12,8 @@ from backend.config import ALLOWED_ORIGINS, BACKEND_INTERNAL_SECRET, DEBUG
 from backend.database import get_db, init_db, log_audit
 from backend.menu_catalog import compute_authoritative_order_total
 from backend.payment_gateway import (
-    initiate_fapshi_checkout,
-    query_fapshi_payment_status,
-    verify_webhook_secret,
+    initiate_sandbox_checkout,
+    query_sandbox_payment_status,
 )
 from backend.rate_limit import rate_limiter
 from backend.security import (
@@ -54,7 +53,7 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
     path = request.url.path
 
     # Enforce internal proxy secret on non-health/non-webhook routes if configured
-    if BACKEND_INTERNAL_SECRET and path not in ("/health", "/payments/fapshi/webhook"):
+    if BACKEND_INTERNAL_SECRET and path != "/health":
         incoming_secret = request.headers.get("X-Internal-Secret", "")
         if not secrets.compare_digest(incoming_secret, BACKEND_INTERNAL_SECRET):
             return JSONResponse(status_code=403, content={"detail": "Forbidden"})
@@ -115,7 +114,7 @@ class CreateOrderRequest(BaseModel):
     items: List[OrderItemInput] = Field(min_length=1, max_length=50)
 
 
-class FapshiInitiateRequest(BaseModel):
+class SandboxInitiateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     order_ref: Optional[str] = Field(default=None, max_length=64)
     customer_name: str = Field(min_length=2, max_length=100)
@@ -301,8 +300,8 @@ def create_order(body: CreateOrderRequest, request: Request) -> dict:
     }
 
 
-@app.post("/payments/fapshi/initiate")
-async def fapshi_initiate(body: FapshiInitiateRequest, request: Request) -> dict:
+@app.post("/payments/sandbox/initiate")
+async def sandbox_initiate(body: SandboxInitiateRequest, request: Request) -> dict:
     client_ip = request.client.host if request.client else "unknown"
     try:
         phone = normalize_cameroon_phone(body.customer_phone)
@@ -340,7 +339,7 @@ async def fapshi_initiate(body: FapshiInitiateRequest, request: Request) -> dict
         order_ref = order_ref or f"EC-ORD-{secrets.token_hex(3).upper()}"
 
     try:
-        result = await initiate_fapshi_checkout(
+        result = await initiate_sandbox_checkout(
             amount_fcfa=amount_fcfa,
             customer_phone=phone,
             customer_name=name,
@@ -354,36 +353,13 @@ async def fapshi_initiate(body: FapshiInitiateRequest, request: Request) -> dict
         raise HTTPException(status_code=502, detail="Payment gateway temporarily unavailable.")
 
 
-@app.get("/payments/fapshi/status/{trans_id}")
-async def fapshi_status(trans_id: str) -> dict:
+@app.get("/payments/sandbox/status/{trans_id}")
+async def sandbox_status(trans_id: str) -> dict:
     try:
         safe_id = validate_reference_code(trans_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid transaction ID.")
-    return await query_fapshi_payment_status(safe_id)
-
-
-@app.post("/payments/fapshi/webhook")
-async def fapshi_webhook(request: Request, x_wh_secret: Optional[str] = Header(default=None)) -> dict:
-    if not verify_webhook_secret(x_wh_secret):
-        raise HTTPException(status_code=401, detail="Invalid webhook secret.")
-    data = await request.json()
-    trans_id = validate_reference_code(str(data.get("transId", "")))
-    new_status = sanitize_text(str(data.get("status", "")), 32)
-    now = datetime.now(timezone.utc).isoformat()
-    with get_db() as conn:
-        row = conn.execute("SELECT order_ref FROM payments WHERE trans_id = ?", (trans_id,)).fetchone()
-        if row:
-            conn.execute(
-                "UPDATE payments SET status = ?, updated_at = ? WHERE trans_id = ?",
-                (new_status, now, trans_id),
-            )
-            if new_status == "SUCCESSFUL":
-                conn.execute(
-                    "UPDATE orders SET payment_status = 'PAID' WHERE reference_code = ?",
-                    (row["order_ref"],),
-                )
-    return {"received": True}
+    return await query_sandbox_payment_status(safe_id)
 
 
 @app.post("/reservations")

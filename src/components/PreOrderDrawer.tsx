@@ -7,7 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { formatFCFA, buildPreOrderWhatsAppUrl, generateReferenceCode } from "@/utils/helpers";
 import { sanitizeInput, normalizeCameroonPhone } from "@/lib/security";
 import { FulfillmentType, PreOrderDetails } from "@/types";
-import { FapshiPaymentModal } from "@/components/FapshiPaymentModal";
+import { SandboxPaymentModal } from "@/components/SandboxPaymentModal";
 import { 
   X, 
   Trash2, 
@@ -49,11 +49,11 @@ export const PreOrderDrawer: React.FC = () => {
   const [deliveryNeighborhood, setDeliveryNeighborhood] = useState(SITE_CONFIG.deliveryNeighborhoods[0].name);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryNote, setDeliveryNote] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("MTN Mobile Money (Fapshi Gateway)");
+  const [paymentMethod, setPaymentMethod] = useState("MTN Mobile Money (Sandbox)");
   const [orderNotes, setOrderNotes] = useState("");
   
-  // Fapshi Payment Modal state
-  const [isFapshiModalOpen, setIsFapshiModalOpen] = useState(false);
+  // Sandbox payment modal state
+  const [isSandboxModalOpen, setIsSandboxModalOpen] = useState(false);
   const [currentOrderRef, setCurrentOrderRef] = useState("");
 
   // Submitted confirmation state
@@ -73,7 +73,7 @@ export const PreOrderDrawer: React.FC = () => {
   const deliveryFee = fulfillmentType === "delivery" ? (currentNeighborhoodObj?.fee || 500) : 0;
   const grandTotal = subtotal + deliveryFee;
 
-  const isFapshiSelected = paymentMethod.includes("Fapshi");
+  const isSandboxSelected = paymentMethod.includes("Sandbox");
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,9 +124,9 @@ export const PreOrderDrawer: React.FC = () => {
 
     setCurrentOrderRef(orderRef);
 
-    // If Fapshi MoMo/Orange Money is selected, open Fapshi USSD modal first!
-    if (isFapshiSelected) {
-      setIsFapshiModalOpen(true);
+    // Open the sandbox checkout for MoMo or Orange Money.
+    if (isSandboxSelected) {
+      setIsSandboxModalOpen(true);
       return;
     }
 
@@ -157,8 +157,8 @@ export const PreOrderDrawer: React.FC = () => {
     window.open(whatsAppUrl, "_blank");
   };
 
-  const handleFapshiSuccess = (details: { transId: string; medium: string; phone: string }) => {
-    setIsFapshiModalOpen(false);
+  const handleSandboxSuccess = (details: { transId: string; medium: string; phone: string }) => {
+    setIsSandboxModalOpen(false);
 
     const orderDetails: PreOrderDetails = {
       fulfillmentType,
@@ -170,8 +170,8 @@ export const PreOrderDrawer: React.FC = () => {
       deliveryNeighborhood,
       deliveryAddress,
       deliveryNote,
-      paymentMethod: `Paid Online via ${details.medium} (Fapshi: ${details.transId})`,
-      orderNotes: `${orderNotes ? orderNotes + " | " : ""}PAID ONLINE (Fapshi Trans: ${details.transId})`,
+      paymentMethod: `Sandbox Paid via ${details.medium} (${details.transId})`,
+      orderNotes: `${orderNotes ? orderNotes + " | " : ""}SANDBOX PAID (Transaction: ${details.transId})`,
     };
 
     const whatsAppUrl = buildPreOrderWhatsAppUrl(items, subtotal, deliveryFee, grandTotal, orderDetails);
@@ -498,7 +498,7 @@ export const PreOrderDrawer: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 4. PAYMENT METHOD — FAPSHI MOMO / ORANGE MONEY HIGHLIGHTED */}
+                {/* 4. PAYMENT METHOD — MTN MOMO / ORANGE MONEY HIGHLIGHTED */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-xs font-semibold text-ice-300 uppercase tracking-wider">
@@ -506,7 +506,7 @@ export const PreOrderDrawer: React.FC = () => {
                     </label>
                     <span className="text-[10px] text-emeraldSage-400 flex items-center gap-1 font-medium">
                       <ShieldCheck className="w-3 h-3" />
-                      <span>Fapshi Protected</span>
+                      <span>Sandbox Payment</span>
                     </span>
                   </div>
 
@@ -556,7 +556,7 @@ export const PreOrderDrawer: React.FC = () => {
                     type="submit"
                     className="w-full mt-3 py-3.5 rounded-xl bg-gradient-to-r from-emeraldSage-500 to-emeraldSage-600 hover:from-emeraldSage-400 text-ivory font-bold text-sm tracking-wide shadow-lg transition-all flex items-center justify-center gap-2"
                   >
-                    {isFapshiSelected ? (
+                    {isSandboxSelected ? (
                       <>
                         <Zap className="w-4 h-4 text-momo" />
                         <span>Pay {formatFCFA(grandTotal)} via MoMo / Orange Money</span>
@@ -570,8 +570,8 @@ export const PreOrderDrawer: React.FC = () => {
                   </button>
 
                   <p className="text-[10px] text-center text-ice-400/80 mt-1">
-                    {isFapshiSelected
-                      ? "Direct mobile USSD push via Fapshi gateway. Instant verification."
+                    {isSandboxSelected
+                      ? "Sandbox-only Mobile Money checkout. No real money is charged."
                       : "Pay on arrival at your table or on delivery."}
                   </p>
                 </div>
@@ -583,10 +583,10 @@ export const PreOrderDrawer: React.FC = () => {
         </div>
       </div>
 
-      {/* FAPSHI PAYMENT MODAL */}
-      <FapshiPaymentModal
-        isOpen={isFapshiModalOpen}
-        onClose={() => setIsFapshiModalOpen(false)}
+      {/* SANDBOX PAYMENT MODAL */}
+      <SandboxPaymentModal
+        isOpen={isSandboxModalOpen}
+        onClose={() => setIsSandboxModalOpen(false)}
         amount={grandTotal}
         customerName={customerName}
         customerPhone={customerPhone}
@@ -599,7 +599,7 @@ export const PreOrderDrawer: React.FC = () => {
         }))}
         fulfillmentType={fulfillmentType}
         deliveryNeighborhood={deliveryNeighborhood}
-        onPaymentSuccess={handleFapshiSuccess}
+        onPaymentSuccess={handleSandboxSuccess}
       />
     </>
   );

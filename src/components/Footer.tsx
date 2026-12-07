@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
     ],
     "acceptsReservations": "True",
     "hasMenu": `https://${SITE_CONFIG.brand.domain}/#menu`,
-    "paymentAccepted": "Cash, MTN Mobile Money, Orange Money, Fapshi Gateway, NFC Contactless",
+    "paymentAccepted": "Cash, MTN Mobile Money Sandbox, Orange Money Sandbox, NFC Contactless",
   };
 
   return (
@@ -173,7 +173,7 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* CONTACT & FAPSHI GATEWAY BADGE */}
+          {/* CONTACT & SANDBOX PAYMENT BADGE */}
           <div className="lg:col-span-3 space-y-3">
             <h4 className="text-xs font-bold text-ice-200 uppercase tracking-widest">
               Aya Ave Concierge
@@ -197,14 +197,14 @@ export const Footer: React.FC = () => {
               </li>
             </ul>
 
-            {/* Fapshi Gateway Accepted Pill */}
+            {/* Sandbox Gateway Accepted Pill */}
             <div className="mt-4 pt-3 border-t border-white/10">
               <span className="text-[10px] text-ice-400 uppercase tracking-wider block mb-1.5 font-medium">
-                Online Payment Secured by
+                Sandbox Mobile Payment
               </span>
               <div className="flex items-center gap-2 text-[11px] text-ice-200 font-semibold">
                 <span className="px-2 py-0.5 rounded bg-emeraldSage-500/15 border border-emeraldSage-400/30 text-emeraldSage-400 text-[10px]">
-                  Fapshi
+                  Sandbox
                 </span>
                 <span>MTN Mobile Money & Orange Money</span>
               </div>

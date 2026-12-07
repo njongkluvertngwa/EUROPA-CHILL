@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { formatFCFA, generateReferenceCode } from "@/utils/helpers";
-import { initiateFapshiPayment, checkFapshiStatus, FapshiOrderItemPayload } from "@/services/fapshi";
+import { initiateSandboxPayment, checkSandboxStatus, SandboxOrderItemPayload } from "@/services/sandboxPayment";
 import { sanitizeInput, normalizeCameroonPhone } from "@/lib/security";
 import { SITE_CONFIG } from "@/config/siteConfig";
 import { 
@@ -19,20 +19,20 @@ import {
   RefreshCw
 } from "lucide-react";
 
-interface FapshiPaymentModalProps {
+interface SandboxPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
   amount: number;
   customerName: string;
   customerPhone: string;
   orderReference: string;
-  items?: FapshiOrderItemPayload[];
+  items?: SandboxOrderItemPayload[];
   fulfillmentType?: "dine-in-preorder" | "takeaway" | "delivery";
   deliveryNeighborhood?: string;
   onPaymentSuccess: (details: { transId: string; medium: string; phone: string }) => void;
 }
 
-export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
+export const SandboxPaymentModal: React.FC<SandboxPaymentModalProps> = ({
   isOpen,
   onClose,
   amount,
@@ -65,7 +65,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
     setIsLoading(true);
 
     try {
-      const res = await initiateFapshiPayment({
+      const res = await initiateSandboxPayment({
         orderRef: orderReference || generateReferenceCode("EC-ORD"),
         customerName: sanitizeInput(customerName || "guest", 100),
         customerPhone: normalizedPhone,
@@ -85,7 +85,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
         attempts += 1;
         setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
         if (attempts >= 5) {
-          const statusRes = await checkFapshiStatus(res.transId);
+          const statusRes = await checkSandboxStatus(res.transId);
           if (statusRes.status === "SUCCESSFUL" || attempts >= 10) {
             clearInterval(interval);
             setPaymentStep("completed");
@@ -99,7 +99,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
         }
       }, 1000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Error initializing Fapshi payment";
+      const msg = err instanceof Error ? err.message : "Error initializing sandbox payment";
       alert(msg);
       setIsLoading(false);
     }
@@ -124,7 +124,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
             <div className="flex items-center gap-2 mb-2">
               <span className="px-2.5 py-0.5 rounded-full bg-emeraldSage-500/15 border border-emeraldSage-400/30 text-[10px] font-bold text-emeraldSage-400 uppercase tracking-widest flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" />
-                <span>Fapshi Secure Gateway</span>
+                <span>Sandbox Secure Gateway</span>
               </span>
               <span className="text-[10px] text-ice-400 font-mono">Cameroon XAF</span>
             </div>
@@ -221,7 +221,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Connecting to Fapshi...</span>
+                  <span>Connecting to Sandbox Gateway...</span>
                 </>
               ) : (
                 <>
@@ -274,7 +274,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs text-champagne-400 hover:text-champagne-300 underline font-medium mb-4"
               >
-                <span>Or complete on Fapshi Web Portal</span>
+                <span>Open Sandbox Checkout</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}
@@ -302,7 +302,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
             </div>
 
             <span className="text-[10px] font-bold text-emeraldSage-400 uppercase tracking-widest block mb-1">
-              Payment Confirmed via Fapshi
+              Sandbox Payment Confirmed
             </span>
             <h3 className="font-serif text-2xl font-bold text-ivory mb-2">
               Payment Successful!
@@ -314,7 +314,7 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
             {/* Digital Receipt Summary */}
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 mb-6 text-left space-y-2 text-xs">
               <div className="flex justify-between pb-2 border-b border-white/10">
-                <span className="text-ice-400">Fapshi Transaction ID</span>
+                <span className="text-ice-400">Sandbox Transaction ID</span>
                 <span className="font-mono text-champagne-400 font-bold">{transId}</span>
               </div>
               <div className="flex justify-between">
@@ -334,14 +334,14 @@ export const FapshiPaymentModal: React.FC<FapshiPaymentModalProps> = ({
             {/* Action to send to WhatsApp & Close */}
             <button
               onClick={() => {
-                const text = `*✅ PAYMENT CONFIRMED VIA FAPSHI (${selectedMedium})*
+                const text = `*✅ SANDBOX PAYMENT CONFIRMED (${selectedMedium})*
 *EUROPA CHILL • BUEA*
 ━━━━━━━━━━━━━━━━━━━━
 *Customer:* ${customerName}
 *Phone:* +237 ${phone}
 *Amount Paid:* ${formatFCFA(amount)}
 *Order Ref:* ${orderReference}
-*Fapshi Trans ID:* ${transId}
+*Sandbox Trans ID:* ${transId}
 ━━━━━━━━━━━━━━━━━━━━
 _Payment verified! Kitchen please fire up the order._`;
                 window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");

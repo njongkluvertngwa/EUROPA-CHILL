@@ -181,8 +181,8 @@ export const Hero: React.FC = () => {
               <ShieldCheck className="w-4 h-4 text-emeraldSage-400" />
             </div>
             <div>
-              <p className="text-xs font-bold text-ivory">Fapshi MoMo & OM</p>
-              <p className="text-[11px] text-ice-400">Instant Mobile Money</p>
+              <p className="text-xs font-bold text-ivory">MTN MoMo & Orange</p>
+              <p className="text-[11px] text-ice-400">Sandbox Mobile Money</p>
             </div>
           </div>
 

@@ -49,7 +49,7 @@ const config: Config = {
           DEFAULT: "#FF6600",
           dark: "#CC5200",
         },
-        fapshi: {
+        sandboxPayment: {
           DEFAULT: "#10B981", // Emerald verified
           accent: "#059669",
         },

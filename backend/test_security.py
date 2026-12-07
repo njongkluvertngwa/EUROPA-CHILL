@@ -66,7 +66,7 @@ def run_security_audit_tests():
     assert health_res.headers.get("X-Frame-Options") == "DENY"
     assert health_res.headers.get("Cache-Control") == "no-store"
 
-    # 7. Authoritative server-side pricing + Fapshi payment gateway
+    # 7. Authoritative server-side pricing + sandbox payment gateway
     order_res = client.post(
         "/orders",
         headers=headers,
@@ -76,7 +76,7 @@ def run_security_audit_tests():
             "fulfillment_type": "delivery",
             "delivery_neighborhood": "Molyko (Aya Ave, UB Junction, Checkpoint)",
             "delivery_address": "Opposite UB Junction",
-            "payment_method": "MTN Mobile Money (Fapshi Gateway)",
+            "payment_method": "MTN Mobile Money (Sandbox)",
             "items": [{"item_id": "plantains-chicken-wings", "quantity": 2}],
         },
     )
@@ -86,7 +86,7 @@ def run_security_audit_tests():
     assert order_data["total_fcfa"] == 9500
 
     pay_res = client.post(
-        "/payments/fapshi/initiate",
+        "/payments/sandbox/initiate",
         headers=headers,
         json={
             "order_ref": order_data["reference_code"],
@@ -98,9 +98,9 @@ def run_security_audit_tests():
     assert pay_res.status_code == 200, pay_res.text
     pay_data = pay_res.json()
     assert pay_data["amount"] == 9500
-    assert pay_data["transId"].startswith("FAP-PY-")
+    assert pay_data["transId"].startswith("SBX-MTN-")
 
-    status_res = client.get(f"/payments/fapshi/status/{pay_data['transId']}", headers=headers)
+    status_res = client.get(f"/payments/sandbox/status/{pay_data['transId']}", headers=headers)
     assert status_res.status_code == 200
     assert status_res.json()["status"] == "SUCCESSFUL"
 

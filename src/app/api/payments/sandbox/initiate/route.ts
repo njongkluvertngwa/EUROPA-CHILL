@@ -10,7 +10,7 @@ import { proxyToPythonBackend } from "@/lib/pythonProxy";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
-  const { allowed, retryAfterSec } = checkRateLimit(`fapshi_init:${ip}`, 10, 60_000);
+  const { allowed, retryAfterSec } =   checkRateLimit(`sandbox_payment_init:${ip}`, 10, 60_000);
   if (!allowed) {
     return NextResponse.json(
       { message: "Too many payment attempts. Please wait a moment." },
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       delivery_neighborhood: sanitizeInput(body.deliveryNeighborhood, 100),
     };
 
-    const pyRes = await proxyToPythonBackend("/payments/fapshi/initiate", {
+    const pyRes = await proxyToPythonBackend("/payments/sandbox/initiate", {
       method: "POST",
       body: JSON.stringify(pyPayload),
     });

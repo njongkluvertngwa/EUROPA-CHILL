@@ -29,12 +29,8 @@ BACKEND_INTERNAL_SECRET = os.getenv("BACKEND_INTERNAL_SECRET", "")
 if not BACKEND_INTERNAL_SECRET and ENV == "production":
     raise RuntimeError("CRITICAL: BACKEND_INTERNAL_SECRET must be set in production.")
 
-# Fapshi Payment Gateway (server-side only, never exposed to client)
-FAPSHI_ENV = os.getenv("FAPSHI_ENV", "sandbox").lower()
-FAPSHI_BASE_URL = "https://live.fapshi.com" if FAPSHI_ENV == "live" else "https://sandbox.fapshi.com"
-FAPSHI_API_USER = os.getenv("FAPSHI_API_USER", "")
-FAPSHI_API_KEY = os.getenv("FAPSHI_API_KEY", "")
-FAPSHI_WEBHOOK_SECRET = os.getenv("FAPSHI_WEBHOOK_SECRET", "")
+# Sandbox-only Mobile Money gateway. No external provider credentials are used.
+SANDBOX_PAYMENT_GATEWAY = os.getenv("SANDBOX_PAYMENT_GATEWAY", "true").lower() == "true"
 
 # Database path (stored outside webroot)
 DATA_DIR = BASE_DIR / "data"

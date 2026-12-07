@@ -1,29 +1,28 @@
 /**
- * FAPSHI PAYMENT GATEWAY CLIENT SERVICE
+ * SANDBOX MOBILE MONEY PAYMENT CLIENT
  *
- * Calls our Next.js server-side proxy (/api/fapshi/*), which forwards
- * securely to the Python FastAPI payment gateway (backend/payment_gateway.py).
- * No API keys or secrets exist in client-side code.
+ * Calls the Next.js proxy for simulated MTN MoMo and Orange Money payments.
+ * No real money or provider credentials are involved.
  */
 
-export interface FapshiOrderItemPayload {
+export interface SandboxOrderItemPayload {
   item_id: string;
   quantity: number;
   selected_options?: Record<string, string>;
   special_instructions?: string;
 }
 
-export interface FapshiInitiateRequest {
+export interface SandboxInitiateRequest {
   orderRef?: string;
   customerName: string;
   customerPhone: string;
   provider: "MTN" | "ORANGE";
-  items?: FapshiOrderItemPayload[];
+  items?: SandboxOrderItemPayload[];
   fulfillmentType?: "dine-in-preorder" | "takeaway" | "delivery";
   deliveryNeighborhood?: string;
 }
 
-export interface FapshiInitiateResponse {
+export interface SandboxInitiateResponse {
   link: string;
   transId: string;
   orderRef?: string;
@@ -33,17 +32,17 @@ export interface FapshiInitiateResponse {
   isSimulation?: boolean;
 }
 
-export interface FapshiStatusResponse {
+export interface SandboxStatusResponse {
   transId: string;
   status: "SUCCESSFUL" | "FAILED" | "PENDING" | "EXPIRED" | "NOT_FOUND";
   amount: number;
   financialTransId?: string;
 }
 
-export async function initiateFapshiPayment(
-  req: FapshiInitiateRequest
-): Promise<FapshiInitiateResponse> {
-  const res = await fetch("/api/fapshi/initiate", {
+export async function initiateSandboxPayment(
+  req: SandboxInitiateRequest
+): Promise<SandboxInitiateResponse> {
+  const res = await fetch("/api/payments/sandbox/initiate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(req),
@@ -57,10 +56,10 @@ export async function initiateFapshiPayment(
   return await res.json();
 }
 
-export async function checkFapshiStatus(
+export async function checkSandboxStatus(
   transId: string
-): Promise<FapshiStatusResponse> {
-  const res = await fetch(`/api/fapshi/status/${encodeURIComponent(transId)}`);
+): Promise<SandboxStatusResponse> {
+  const res = await fetch(`/api/payments/sandbox/status/${encodeURIComponent(transId)}`);
   if (!res.ok) {
     return { transId, status: "PENDING", amount: 0 };
   }

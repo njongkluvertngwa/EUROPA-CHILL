@@ -2,7 +2,7 @@
  * EUROPA CHILL - CENTRALIZED SITE CONFIGURATION
  * 
  * Manage restaurant operational details, media assets, WhatsApp concierge,
- * Fapshi Cameroon payment gateway parameters, and brand information in one place.
+ * Sandbox payment settings and brand information in one place.
  */
 
 export const SITE_CONFIG = {
@@ -38,10 +38,10 @@ export const SITE_CONFIG = {
   },
 
   /**
-   * Fapshi Payment Gateway Display Metadata (Cameroon MoMo & Orange Money)
-   * Note: All Fapshi API keys and secrets are stored strictly in the Python backend (.env).
+   * Sandbox Payment Gateway Display Metadata (Cameroon MoMo & Orange Money)
+   * This mode never charges real money or calls a live provider.
    */
-  fapshi: {
+  sandboxPayment: {
     enabled: true,
     merchantName: "Europa Chill Buea",
     supportedCurrencies: ["XAF"],
@@ -185,20 +185,20 @@ export const SITE_CONFIG = {
    */
   paymentMethods: [
     { 
-      id: "fapshi-momo", 
-      name: "MTN Mobile Money (Fapshi Gateway)", 
-      badge: "Instant USSD Push", 
+      id: "sandbox-momo", 
+      name: "MTN Mobile Money (Sandbox)", 
+      badge: "Test Payment", 
       icon: "Smartphone",
       isOnlineGateway: true,
-      provider: "fapshi",
+      provider: "sandbox",
     },
     { 
-      id: "fapshi-orange", 
-      name: "Orange Money (Fapshi Gateway)", 
-      badge: "Instant USSD Push", 
+      id: "sandbox-orange", 
+      name: "Orange Money (Sandbox)", 
+      badge: "Test Payment", 
       icon: "Zap",
       isOnlineGateway: true,
-      provider: "fapshi",
+      provider: "sandbox",
     },
     { 
       id: "nfc", 
