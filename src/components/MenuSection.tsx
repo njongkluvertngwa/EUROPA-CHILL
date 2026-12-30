@@ -70,19 +70,19 @@ export const MenuSection: React.FC = () => {
   };
 
   return (
-    <section id="menu" className="py-24 bg-obsidian-950 relative border-t border-white/[0.06]">
+    <section id="menu" className="site-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* SECTION HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest mb-3">
+          <div className="section-eyebrow mb-3">
             <Sparkles className="w-3.5 h-3.5 text-champagne-400" />
             <span>24/7 Culinary & Bar Experience</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-4">
+          <h2 className="section-title mb-4">
             Curated Dining & Bar Menu
           </h2>
-          <p className="text-ice-400 text-sm sm:text-base leading-relaxed font-light">
+          <p className="section-intro">
             Prepared fresh around the clock. Authentic Cameroon coastal flavors, late-night flame grills, plant-forward vegan creations, and artisanal cocktails priced transparently in FCFA.
           </p>
         </div>
@@ -97,12 +97,13 @@ export const MenuSection: React.FC = () => {
               placeholder="Search plantains, wings, cocktails..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-ivory text-sm placeholder-ice-400/40 focus:outline-none focus:border-white/30 transition-colors"
+              className="min-h-11 w-full pl-10 pr-12 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-ivory text-sm placeholder-ice-400/60 focus:outline-none focus:border-champagne-400/50 transition-colors"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ice-400 hover:text-ivory"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center text-ice-300 hover:text-ivory"
+                aria-label="Clear menu search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -115,10 +116,10 @@ export const MenuSection: React.FC = () => {
               <button
                 key={badge.id}
                 onClick={() => setSelectedBadgeFilter(badge.id)}
-                className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                className={`min-h-11 whitespace-nowrap px-3.5 rounded-full text-xs font-medium transition-all ${
                   selectedBadgeFilter === badge.id
-                    ? "bg-white/15 text-ivory font-semibold border border-white/25 shadow-sm"
-                    : "bg-white/[0.02] text-ice-400 hover:text-ivory border border-white/5"
+                    ? "bg-gold-500 text-white font-semibold border border-gold-500"
+                    : "bg-white/[0.02] text-ice-300 hover:text-ivory border border-white/10"
                 }`}
               >
                 {badge.label}
@@ -135,10 +136,10 @@ export const MenuSection: React.FC = () => {
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id as MenuCategory)}
-                className={`whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+                className={`min-h-11 whitespace-nowrap px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
                   isActive
-                    ? "bg-white/15 text-ivory border border-white/25 shadow-sm"
-                    : "bg-white/[0.02] text-ice-400 hover:text-ivory hover:bg-white/[0.05] border border-white/5"
+                    ? "bg-gold-500 text-white border border-gold-500 shadow-champagne-soft"
+                    : "bg-white/[0.02] text-ice-300 hover:text-ivory hover:bg-white/[0.05] border border-white/10"
                 }`}
               >
                 <span>{cat.label}</span>
@@ -161,7 +162,7 @@ export const MenuSection: React.FC = () => {
                 setSelectedBadgeFilter("all");
                 setActiveCategory("all");
               }}
-              className="mt-4 px-4 py-2 rounded-full bg-white/10 text-ivory text-xs font-semibold border border-white/20"
+              className="button-secondary mt-4 text-xs"
             >
               Reset Filters
             </button>
@@ -171,7 +172,7 @@ export const MenuSection: React.FC = () => {
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="group rounded-2xl bg-gradient-to-b from-obsidian-900 to-obsidian-950 border border-white/10 hover:border-white/25 p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-chill-subtle"
+                className="glass-card group rounded-2xl p-4 sm:p-5 flex flex-col justify-between"
               >
                 <div>
                   {/* Item Image with Badges */}
@@ -250,7 +251,7 @@ export const MenuSection: React.FC = () => {
                   {item.customizations && item.customizations.length > 0 ? (
                     <button
                       onClick={() => handleOpenCustomizer(item)}
-                      className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-ice-200 hover:text-white border border-white/15 text-xs font-semibold transition-all flex items-center gap-1.5"
+                      className="button-secondary text-xs"
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5 text-ice-400" />
                       <span>Customize</span>
@@ -258,7 +259,7 @@ export const MenuSection: React.FC = () => {
                   ) : (
                     <button
                       onClick={() => addItem(item, 1)}
-                      className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-ivory border border-white/20 font-semibold text-xs shadow-sm hover:scale-[1.02] active:scale-98 transition-all flex items-center gap-1.5"
+                      className="button-primary text-xs"
                     >
                       <Plus className="w-3.5 h-3.5 text-champagne-300" />
                       <span>Pre-Order</span>
@@ -278,7 +279,9 @@ export const MenuSection: React.FC = () => {
           <div className="w-full max-w-lg rounded-3xl bg-obsidian-900 border border-white/15 p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto text-ivory">
             
             <button
+              type="button"
               onClick={() => setCustomizingItem(null)}
+              aria-label="Close customization"
               className="absolute top-5 right-5 p-2 rounded-full text-ice-400 hover:text-ivory hover:bg-white/5 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -300,19 +303,21 @@ export const MenuSection: React.FC = () => {
                 <label className="block text-xs font-bold text-ice-300 uppercase tracking-wider mb-2.5">
                   {group.name}
                 </label>
-                <div className="space-y-2">
+                <div className="space-y-2" role="group" aria-label={group.name}>
                   {group.options.map((option) => {
                     const isSelected = selectedCustomOptions[group.name] === option.label;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={option.label}
+                        aria-pressed={isSelected}
                         onClick={() =>
                           setSelectedCustomOptions((prev) => ({
                             ...prev,
                             [group.name]: option.label,
                           }))
                         }
-                        className={`cursor-pointer p-3 rounded-xl border flex items-center justify-between text-xs sm:text-sm transition-all ${
+                        className={`min-h-11 w-full cursor-pointer p-3 rounded-xl border flex items-center justify-between text-xs sm:text-sm transition-all ${
                           isSelected
                             ? "bg-white/10 border-white/30 text-ivory font-medium"
                             : "bg-white/[0.02] border-white/10 text-ice-400 hover:border-white/20"
@@ -331,7 +336,7 @@ export const MenuSection: React.FC = () => {
                             +{formatFCFA(option.extraPrice)}
                           </span>
                         )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -340,10 +345,11 @@ export const MenuSection: React.FC = () => {
 
             {/* Special Instructions */}
             <div className="mb-6">
-              <label className="block text-xs font-bold text-ice-300 uppercase tracking-wider mb-2">
+              <label htmlFor="menu-special-instructions" className="block text-xs font-bold text-ice-300 uppercase tracking-wider mb-2">
                 Special Kitchen Instructions (Optional)
               </label>
               <textarea
+                id="menu-special-instructions"
                 rows={2}
                 placeholder="e.g. Extra pepper on the side, well done plantains, no onions..."
                 value={specialInstructions}
@@ -362,7 +368,7 @@ export const MenuSection: React.FC = () => {
               </div>
               <button
                 onClick={handleAddCustomizedToCart}
-                className="px-6 py-3 rounded-full bg-white/15 hover:bg-white/20 border border-white/25 text-ivory font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2"
+                className="button-primary text-xs sm:text-sm"
               >
                 <span>Add to Pre-Order Tray</span>
               </button>

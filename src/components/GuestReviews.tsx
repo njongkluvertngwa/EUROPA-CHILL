@@ -15,19 +15,19 @@ import {
 
 export const GuestReviews: React.FC = () => {
   return (
-    <section className="py-24 bg-obsidian-950 relative overflow-hidden border-t border-white/[0.06]">
+    <section className="site-section overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest mb-3">
+          <div className="section-eyebrow mb-3">
             <Sparkles className="w-3.5 h-3.5 text-champagne-400" />
             <span>Community Voices</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-4">
+          <h2 className="section-title mb-4">
             Buea's Highest Rated Nightlife & Dining
           </h2>
-          <p className="text-ice-400 text-sm sm:text-base leading-relaxed font-light">
+          <p className="section-intro">
             Rated 4.9 Stars across over 380+ patrons. Hear what university scholars, late-night revelers, foodies, and couples say about their time at Europa Chill.
           </p>
 
@@ -61,7 +61,7 @@ export const GuestReviews: React.FC = () => {
           {REVIEWS_DATA.map((review) => (
             <div
               key={review.id}
-              className="rounded-3xl bg-gradient-to-b from-obsidian-900 to-obsidian-950 border border-white/10 p-6 sm:p-7 flex flex-col justify-between shadow-chill-subtle relative hover:border-white/20 transition-all duration-300"
+              className="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative"
             >
               <div>
                 {/* Top: Stars & Quote Icon */}

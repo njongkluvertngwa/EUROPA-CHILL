@@ -44,19 +44,19 @@ export const MirrorGallery: React.FC = () => {
   };
 
   return (
-    <section id="gallery" className="py-24 bg-obsidian-950 relative overflow-hidden border-t border-white/[0.06]">
+    <section id="gallery" className="site-section site-section--alternate overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest mb-3">
+          <div className="section-eyebrow mb-3">
             <Camera className="w-3.5 h-3.5 text-champagne-400" />
             <span>Buea's Most Photogenic Interior</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-4">
+          <h2 className="section-title mb-4">
             The "Mirror-Mirror" Gallery
           </h2>
-          <p className="text-ice-400 text-sm sm:text-base leading-relaxed font-light">
+          <p className="section-intro">
             Our geometric reflective box-walls and warm statement chandeliers are purpose-designed for flattering selfies, dinner dates, and aesthetic photo memories on Aya Avenue.
           </p>
 
@@ -80,7 +80,7 @@ export const MirrorGallery: React.FC = () => {
               href={SITE_CONFIG.location.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-ivory text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0"
+              className="button-secondary shrink-0 text-xs"
             >
               <ImageIcon className="w-3.5 h-3.5 text-champagne-400" />
               <span>Explore Google Gallery</span>
@@ -94,7 +94,7 @@ export const MirrorGallery: React.FC = () => {
             <span className="font-mono text-champagne-400 font-bold">#EuropaChillBuea</span>
             <button
               onClick={handleCopyHashtag}
-              className="ml-2 text-[10px] text-ice-400 hover:text-ivory underline"
+              className="button-secondary ml-2 px-3 text-[10px]"
             >
               {copiedHashtag ? "Copied!" : "Copy Tag"}
             </button>
@@ -107,10 +107,11 @@ export const MirrorGallery: React.FC = () => {
             <button
               key={filter.id}
               onClick={() => setActiveFilter(filter.id)}
-              className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${
+              aria-pressed={activeFilter === filter.id}
+              className={`min-h-11 px-4 rounded-full text-xs font-medium transition-all ${
                 activeFilter === filter.id
-                  ? "bg-white/15 text-ivory border border-white/30 font-semibold"
-                  : "bg-white/[0.02] text-ice-400 hover:text-ivory border border-white/5"
+                  ? "bg-gold-500 text-white border border-gold-500 font-semibold"
+                  : "bg-white/[0.02] text-ice-300 hover:text-ivory border border-white/10"
               }`}
             >
               {filter.label}
@@ -121,10 +122,12 @@ export const MirrorGallery: React.FC = () => {
         {/* MASONRY PHOTO GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPhotos.map((photo) => (
-            <div
+            <button
+              type="button"
               key={photo.id}
               onClick={() => setLightboxPhoto(photo)}
-              className="cursor-pointer group relative rounded-2xl overflow-hidden border border-white/10 aspect-[4/3] bg-obsidian-900 shadow-chill-subtle hover:border-white/25 transition-all duration-300 hover:-translate-y-1"
+              aria-label={`View photo: ${photo.title}`}
+              className="cursor-pointer group relative w-full rounded-2xl overflow-hidden border border-white/10 aspect-[4/3] bg-obsidian-900 text-left shadow-chill-subtle hover:border-champagne-400/35 transition-all duration-300"
             >
               <Image
                 src={photo.imageUrl}
@@ -149,7 +152,7 @@ export const MirrorGallery: React.FC = () => {
                   {photo.caption}
                 </p>
               </div>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -167,7 +170,8 @@ export const MirrorGallery: React.FC = () => {
           >
             <button
               onClick={() => setLightboxPhoto(null)}
-              className="absolute top-4 right-4 z-20 p-2 rounded-full bg-obsidian-950/80 text-ivory hover:text-white border border-white/20 transition-all"
+              aria-label="Close photo"
+              className="absolute top-4 right-4 z-20 min-h-11 min-w-11 rounded-full bg-obsidian-950/90 text-ivory hover:text-white border border-white/20 transition-all"
             >
               <X className="w-5 h-5" />
             </button>

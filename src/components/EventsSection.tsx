@@ -56,19 +56,19 @@ _Hello Europa Chill team! I would like to inquire about group platters and table
   ];
 
   return (
-    <section className="py-24 bg-obsidian-950 relative border-t border-white/[0.06]">
+    <section id="events" className="site-section site-section--alternate">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest mb-3">
+          <div className="section-eyebrow mb-3">
             <PartyPopper className="w-3.5 h-3.5 text-champagne-400" />
             <span>Celebrations & Private Catering</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-4">
+          <h2 className="section-title mb-4">
             Host Unforgettable Moments
           </h2>
-          <p className="text-ice-400 text-sm sm:text-base leading-relaxed font-light">
+          <p className="section-intro">
             From milestones to intimate anniversary dinners, our multi-level lounge offers bespoke menus, audio-visual systems, dedicated floor stewards, and uninterrupted backup power.
           </p>
         </div>
@@ -80,7 +80,7 @@ _Hello Europa Chill team! I would like to inquire about group platters and table
             return (
               <div
                 key={idx}
-                className="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-chill-subtle"
+                className="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between"
               >
                 <div>
                   <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-6">
@@ -100,7 +100,7 @@ _Hello Europa Chill team! I would like to inquire about group platters and table
                 <div className="pt-6 mt-6 border-t border-white/10">
                   <button
                     onClick={() => openReservationWithZone("mirror-lounge")}
-                    className="w-full py-2.5 rounded-xl border border-white/15 hover:border-white/30 hover:bg-white/5 text-ice-200 text-xs font-semibold transition-all flex items-center justify-center gap-2"
+                    className="button-secondary w-full text-xs"
                   >
                     <Calendar className="w-3.5 h-3.5 text-champagne-400" />
                     <span>Reserve for Event</span>
@@ -152,20 +152,29 @@ _Hello Europa Chill team! I would like to inquire about group platters and table
 
               <form onSubmit={handleInquiry} className="space-y-3">
                 <div>
+                  <label htmlFor="event-inquiry-name" className="mb-1 block text-xs font-medium text-ice-200">
+                    Your name
+                  </label>
                   <input
+                    id="event-inquiry-name"
                     type="text"
                     required
-                    placeholder="Your Name / Organizers"
+                    autoComplete="name"
+                    placeholder="Name of the event organizer"
                     value={inquiryName}
                     onChange={(e) => setInquiryName(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-obsidian-850 border border-white/10 text-xs text-ivory placeholder-ice-400/30 focus:outline-none focus:border-white/30"
+                    className="min-h-11 w-full rounded-xl bg-obsidian-850 border border-white/10 px-3 text-sm text-ivory placeholder-ice-400/60 focus:outline-none focus:border-champagne-400/50"
                   />
                 </div>
                 <div>
+                  <label htmlFor="event-inquiry-type" className="mb-1 block text-xs font-medium text-ice-200">
+                    Event type
+                  </label>
                   <select
+                    id="event-inquiry-type"
                     value={inquiryType}
                     onChange={(e) => setInquiryType(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-obsidian-850 border border-white/10 text-xs text-ivory focus:outline-none"
+                    className="min-h-11 w-full rounded-xl bg-obsidian-850 border border-white/10 px-3 text-sm text-ivory focus:outline-none focus:border-champagne-400/50"
                   >
                     <option value="Birthday Party">Birthday Party</option>
                     <option value="Graduation Dinner">Graduation Dinner</option>
@@ -175,10 +184,14 @@ _Hello Europa Chill team! I would like to inquire about group platters and table
                   </select>
                 </div>
                 <div>
+                  <label htmlFor="event-inquiry-guests" className="mb-1 block text-xs font-medium text-ice-200">
+                    Expected guests
+                  </label>
                   <select
+                    id="event-inquiry-guests"
                     value={guestEst}
                     onChange={(e) => setGuestEst(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-obsidian-850 border border-white/10 text-xs text-ivory focus:outline-none"
+                    className="min-h-11 w-full rounded-xl bg-obsidian-850 border border-white/10 px-3 text-sm text-ivory focus:outline-none focus:border-champagne-400/50"
                   >
                     <option value="5 - 10 Guests">5 - 10 Guests</option>
                     <option value="10 - 20 Guests">10 - 20 Guests</option>
@@ -188,7 +201,7 @@ _Hello Europa Chill team! I would like to inquire about group platters and table
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-ivory font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
+                  className="button-primary w-full text-xs"
                 >
                   <Send className="w-3.5 h-3.5 text-champagne-300" />
                   <span>Send WhatsApp Inquiry</span>

@@ -41,21 +41,21 @@ export const ExperienceStory: React.FC = () => {
   ];
 
   return (
-    <section id="experience" className="py-24 bg-obsidian-950 relative overflow-hidden border-t border-white/[0.06]">
+    <section id="experience" className="site-section site-section--alternate overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* TOP EDITORIAL SECTION */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-20">
           
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest">
+            <div className="section-eyebrow">
               <Sparkles className="w-3.5 h-3.5 text-champagne-400" />
               <span>The Europa Philosophy</span>
             </div>
 
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory leading-tight">
+            <h2 className="section-title leading-tight">
               Where Upscale Dining <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-ivory via-ice-200 to-champagne-300">
+              <span className="text-champagne-gradient">
                 Meets Midnight Lounge.
               </span>
             </h2>
@@ -71,13 +71,13 @@ export const ExperienceStory: React.FC = () => {
             <div className="pt-2 flex flex-wrap gap-4">
               <button
                 onClick={() => openReservationWithZone("mirror-lounge")}
-                className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-ivory border border-white/20 font-semibold text-xs sm:text-sm tracking-wide transition-all"
+                className="button-primary tracking-wide text-xs sm:text-sm"
               >
                 Experience the Lounge
               </button>
               <button
                 onClick={() => setIsRingSmileOpen(true)}
-                className="px-5 py-3.5 rounded-full border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-ice-200 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2"
+                className="button-secondary text-xs sm:text-sm"
               >
                 <BellRing className="w-4 h-4 text-champagne-400" />
                 <span>Learn About 'Ring for a Smile'</span>

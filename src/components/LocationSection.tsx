@@ -15,19 +15,19 @@ import {
 
 export const LocationSection: React.FC = () => {
   return (
-    <section id="location" className="py-24 bg-obsidian-950 relative overflow-hidden border-t border-white/[0.06]">
+    <section id="location" className="site-section overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest mb-3">
+          <div className="section-eyebrow mb-3">
             <MapPin className="w-3.5 h-3.5 text-champagne-400" />
             <span>Prime Aya Avenue Address</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-4">
+          <h2 className="section-title mb-4">
             Find Us on Aya Avenue, Molyko
           </h2>
-          <p className="text-ice-400 text-sm sm:text-base leading-relaxed font-light">
+          <p className="section-intro">
             Conveniently positioned directly opposite TFC Juice Bar, just 200 meters from the famous UB Junction. Whether arriving by taxi, personal car, or on foot, finding Europa Chill is effortless.
           </p>
         </div>
@@ -65,7 +65,7 @@ export const LocationSection: React.FC = () => {
                   href={SITE_CONFIG.location.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-ivory font-semibold text-xs flex items-center gap-1.5 transition-all shrink-0"
+                  className="button-secondary shrink-0 text-xs"
                 >
                   <Navigation className="w-3.5 h-3.5 text-champagne-300" />
                   <span>Open in Google Maps</span>
@@ -127,7 +127,7 @@ export const LocationSection: React.FC = () => {
               <div className="flex gap-3">
                 <a
                   href={`tel:${SITE_CONFIG.contact.displayPhone}`}
-                  className="flex-1 py-3 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-ivory text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                  className="button-secondary flex-1 text-xs"
                 >
                   <PhoneCall className="w-3.5 h-3.5 text-champagne-300" />
                   <span>Call Staff</span>
@@ -136,7 +136,7 @@ export const LocationSection: React.FC = () => {
                   href={`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent("Hello Europa Chill! I'm on Aya Ave looking for directions.")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-3 px-4 rounded-xl bg-emeraldSage-500 hover:bg-emeraldSage-600 text-ivory text-xs font-bold flex items-center justify-center gap-2 transition-all shadow"
+                  className="button-primary bg-emeraldSage-500 border-emeraldSage-500 hover:bg-emeraldSage-600 hover:border-emeraldSage-600 text-xs"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">WhatsApp</span>

@@ -60,7 +60,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="bg-obsidian-950 text-ivory antialiased selection:bg-gold-500 selection:text-obsidian-950">
+      <body className="bg-obsidian-950 text-ivory antialiased selection:bg-gold-500 selection:text-white">
         <CartProvider>
           {children}
         </CartProvider>

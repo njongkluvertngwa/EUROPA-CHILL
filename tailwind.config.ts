@@ -9,36 +9,43 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Sweet velvety dark background palette
+        // Warm, dark lounge surfaces
         obsidian: {
-          950: "#060709", // Deepest velvet black
-          900: "#0B0C10", // Sweet dark base
-          850: "#101217", // Subtle card surface
-          800: "#161920", // Border & elevated surface
-          700: "#222631",
+          950: "#0C0A09",
+          900: "#141210",
+          850: "#1C1917",
+          800: "#292524",
+          700: "#44403C",
         },
         espresso: {
-          950: "#09090C",
-          900: "#101116",
-          850: "#171821",
-          800: "#20222D",
+          950: "#0C0A08",
+          900: "#1C1917",
+          850: "#292524",
+          800: "#44403C",
         },
-        // Cool & light accents (cold champagne, frosted platinum, icy whites)
+        // Champagne for restrained labels and decorative details
         champagne: {
-          300: "#F0EAD6",
-          400: "#DFD2B5",
-          500: "#CBB37E", // Refined, un-oversaturated muted champagne
-          600: "#A8915E",
-          700: "#7F6C43",
+          300: "#F7E8C4",
+          400: "#E6C98D",
+          500: "#C9A96D",
+          600: "#A16207",
+          700: "#854D0E",
         },
-        // Cold ice highlights
+        // Dark-background CTA with white text meets contrast requirements
+        gold: {
+          300: "#E6C98D",
+          400: "#B7791F",
+          500: "#A16207",
+          600: "#854D0E",
+        },
+        // Soft neutral text
         ice: {
-          50: "#F8FAFC",
-          100: "#F1F5F9",
-          200: "#E2E8F0",
-          300: "#CBD5E1",
-          400: "#94A3B8",
-          500: "#64748B",
+          50: "#FBF8F1",
+          100: "#F3EEE3",
+          200: "#E2D9C9",
+          300: "#C9BEAA",
+          400: "#A89D8A",
+          500: "#807766",
         },
         // Telecom brand accents for Cameroon payment gateways
         momo: {
@@ -54,28 +61,28 @@ const config: Config = {
           accent: "#059669",
         },
         emeraldSage: {
-          400: "#3E7B5C",
-          500: "#2E5A44",
-          600: "#224333",
+          400: "#8DB59A",
+          500: "#355F48",
+          600: "#294938",
         },
         ivory: {
-          DEFAULT: "#F8FAFC", // Cool clean light ivory
-          muted: "#94A3B8",   // Cool slate-gray
-          subtle: "#64748B",
+          DEFAULT: "#F5F1E9",
+          muted: "#A89D8A",
+          subtle: "#807766",
         },
       },
       fontFamily: {
-        serif: ["var(--font-playfair)", "Cormorant Garamond", "Playfair Display", "Georgia", "serif"],
-        sans: ["var(--font-jakarta)", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        serif: ["var(--font-display)", "Cormorant", "Georgia", "serif"],
+        sans: ["var(--font-body)", "Montserrat", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        'chill-subtle': '0 4px 20px -2px rgba(0, 0, 0, 0.5)',
-        'frost-glow': '0 0 25px -5px rgba(226, 232, 240, 0.08)',
-        'champagne-soft': '0 0 20px -5px rgba(203, 179, 126, 0.15)',
+        'chill-subtle': '0 12px 30px -8px rgba(0, 0, 0, 0.45)',
+        'frost-glow': '0 0 25px -8px rgba(230, 201, 141, 0.1)',
+        'champagne-soft': '0 0 20px -7px rgba(161, 98, 7, 0.22)',
       },
       backgroundImage: {
-        'sweet-dark': 'linear-gradient(180deg, #060709 0%, #0B0C10 50%, #060709 100%)',
-        'cold-shimmer': 'linear-gradient(135deg, rgba(248, 250, 252, 0.06) 0%, rgba(203, 179, 126, 0.04) 50%, rgba(248, 250, 252, 0.06) 100%)',
+        'sweet-dark': 'linear-gradient(180deg, #0C0A09 0%, #141210 50%, #0C0A09 100%)',
+        'cold-shimmer': 'linear-gradient(135deg, rgba(251, 248, 241, 0.04) 0%, rgba(161, 98, 7, 0.05) 50%, rgba(251, 248, 241, 0.04) 100%)',
       },
       animation: {
         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',

@@ -23,19 +23,19 @@ export const SeatingZones: React.FC = () => {
   const activeZone = SITE_CONFIG.zones.find((z) => z.id === activeZoneId) || SITE_CONFIG.zones[0];
 
   return (
-    <section id="zones" className="py-24 bg-obsidian-950 relative overflow-hidden border-t border-white/[0.06]">
+    <section id="zones" className="site-section overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* SECTION HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-ice-300 text-xs font-semibold uppercase tracking-widest mb-3">
+          <div className="section-eyebrow mb-3">
             <Layers className="w-3.5 h-3.5 text-champagne-400" />
             <span>Multi-Level Destination</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-4">
+          <h2 className="section-title mb-4">
             Choose Your Vibe
           </h2>
-          <p className="text-ice-400 text-sm sm:text-base leading-relaxed font-light">
+          <p className="section-intro">
             Whether you desire football screenings and mirror selfies in the chilled AC lounge, romantic candlelit seclusion in the loft, or open-air balcony breezes over Aya Avenue—Europa Chill offers three curated atmospheric sanctuaries.
           </p>
         </div>
@@ -49,16 +49,18 @@ export const SeatingZones: React.FC = () => {
                 key={zone.id}
                 onClick={() => setActiveZoneId(zone.id)}
                 aria-pressed={isActive}
-                className={`relative px-5 py-3 rounded-2xl font-medium text-xs sm:text-sm transition-all flex items-center gap-2.5 ${
+                className={`relative min-h-11 px-4 sm:px-5 py-2.5 rounded-2xl font-medium text-xs sm:text-sm transition-all flex items-center gap-2.5 ${
                   isActive
-                    ? "bg-white/10 text-ivory border border-white/30 shadow-sm"
-                    : "bg-white/[0.02] text-ice-400 hover:text-ivory border border-white/5 hover:border-white/15"
+                    ? "bg-gold-500 text-white border border-gold-500 shadow-champagne-soft"
+                    : "bg-white/[0.02] text-ice-300 hover:text-ivory border border-white/10 hover:border-champagne-400/30"
                 }`}
               >
                 {zone.id === "mirror-lounge" && <Camera className={`w-4 h-4 ${isActive ? "text-champagne-300" : "text-ice-400"}`} />}
                 {zone.id === "upstairs-loft" && <Heart className={`w-4 h-4 ${isActive ? "text-champagne-300" : "text-ice-400"}`} />}
                 {zone.id === "aya-balcony" && <Wind className={`w-4 h-4 ${isActive ? "text-champagne-300" : "text-ice-400"}`} />}
-                <span className="font-semibold">{zone.name}</span>
+                <span className="font-semibold">
+                  {zone.id === "mirror-lounge" ? "Mirror Lounge" : zone.id === "upstairs-loft" ? "Upstairs Loft" : "Aya Balcony"}
+                </span>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full ${
                   isActive ? "bg-white/20 text-white font-bold" : "bg-white/5 text-ice-400"
                 }`}>
@@ -69,7 +71,7 @@ export const SeatingZones: React.FC = () => {
           })}
         </div>
 
-        {/* ACTIVE ZONE SHOWCASE CARD (Cold & Light on Sweet Dark) */}
+        {/* Selected seating zone */}
         <div className="glass-panel rounded-3xl p-6 sm:p-10 shadow-chill-subtle">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
@@ -130,7 +132,7 @@ export const SeatingZones: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/10">
                 <button
                   onClick={() => openReservationWithZone(activeZone.id)}
-                  className="flex-1 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-ivory border border-white/20 font-semibold text-xs sm:text-sm tracking-wide transition-all flex items-center justify-center gap-2"
+                  className="button-primary flex-1 tracking-wide text-xs sm:text-sm"
                 >
                   <Calendar className="w-4 h-4 text-champagne-300" />
                   <span>Reserve This Zone</span>
@@ -139,7 +141,7 @@ export const SeatingZones: React.FC = () => {
                 {activeZone.id === "mirror-lounge" && (
                   <button
                     onClick={() => setIsRingSmileOpen(true)}
-                    className="px-4 py-3.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-ice-200 text-xs font-semibold transition-all flex items-center justify-center gap-2"
+                    className="button-secondary text-xs"
                   >
                     <BellRing className="w-4 h-4 text-champagne-400" />
                     <span>Test "Ring for a Smile"</span>
@@ -150,34 +152,6 @@ export const SeatingZones: React.FC = () => {
             </div>
 
           </div>
-        </div>
-
-        {/* 3 MINI TILES */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          {SITE_CONFIG.zones.map((zone) => (
-            <button
-              type="button"
-              key={zone.id}
-              onClick={() => setActiveZoneId(zone.id)}
-              aria-pressed={zone.id === activeZoneId}
-              className={`cursor-pointer p-5 rounded-2xl border transition-all text-left ${
-                zone.id === activeZoneId
-                  ? "glass-card bg-white/[0.06] border-[#f3d8a0]/30 shadow-sm"
-                  : "glass-card bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-champagne-400">{zone.badge}</span>
-                <span className="text-[11px] text-ice-400">{zone.capacity}</span>
-              </div>
-              <h4 className="font-serif text-lg font-bold text-ivory mb-1">
-                {zone.name}
-              </h4>
-              <p className="text-xs text-ice-400 line-clamp-2 font-light">
-                {zone.subtitle}
-              </p>
-            </button>
-          ))}
         </div>
 
       </div>
