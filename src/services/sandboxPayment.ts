@@ -32,13 +32,6 @@ export interface SandboxInitiateResponse {
   isSimulation?: boolean;
 }
 
-export interface SandboxStatusResponse {
-  transId: string;
-  status: "SUCCESSFUL" | "FAILED" | "PENDING" | "EXPIRED" | "NOT_FOUND";
-  amount: number;
-  financialTransId?: string;
-}
-
 export async function initiateSandboxPayment(
   req: SandboxInitiateRequest
 ): Promise<SandboxInitiateResponse> {
@@ -53,15 +46,5 @@ export async function initiateSandboxPayment(
     throw new Error(errData.message || `Payment initialization failed (${res.status})`);
   }
 
-  return await res.json();
-}
-
-export async function checkSandboxStatus(
-  transId: string
-): Promise<SandboxStatusResponse> {
-  const res = await fetch(`/api/payments/sandbox/status/${encodeURIComponent(transId)}`);
-  if (!res.ok) {
-    return { transId, status: "PENDING", amount: 0 };
-  }
   return await res.json();
 }

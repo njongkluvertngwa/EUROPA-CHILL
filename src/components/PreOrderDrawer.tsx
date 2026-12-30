@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { SITE_CONFIG } from "@/config/siteConfig";
 import { useCart } from "@/context/CartContext";
-import { formatFCFA, buildPreOrderWhatsAppUrl, generateReferenceCode } from "@/utils/helpers";
+import { formatFCFA, buildPreOrderWhatsAppUrl } from "@/utils/helpers";
 import { sanitizeInput, normalizeCameroonPhone } from "@/lib/security";
 import { FulfillmentType, PreOrderDetails } from "@/types";
 import { SandboxPaymentModal } from "@/components/SandboxPaymentModal";
@@ -55,6 +55,8 @@ export const PreOrderDrawer: React.FC = () => {
   // Sandbox payment modal state
   const [isSandboxModalOpen, setIsSandboxModalOpen] = useState(false);
   const [currentOrderRef, setCurrentOrderRef] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
   // Submitted confirmation state
   const [confirmedOrder, setConfirmedOrder] = useState<{
@@ -77,6 +79,7 @@ export const PreOrderDrawer: React.FC = () => {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    setOrderError("");
     const safeName = sanitizeInput(customerName, 100);
     const safePhone = normalizeCameroonPhone(customerPhone);
     if (!safeName || !safePhone) {
@@ -90,8 +93,7 @@ export const PreOrderDrawer: React.FC = () => {
       return;
     }
 
-    // Persist order to Python SQLite backend & get authoritative reference code
-    let orderRef = generateReferenceCode("EC-ORD");
+    setIsSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -114,74 +116,48 @@ export const PreOrderDrawer: React.FC = () => {
           })),
         }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.reference_code) orderRef = data.reference_code;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.reference_code) {
+        throw new Error(data.message || "Unable to save your order. Please try again.");
       }
-    } catch {
-      // Proceed gracefully with generated ref if offline
+
+      const orderRef = data.reference_code as string;
+      setCurrentOrderRef(orderRef);
+
+      if (isSandboxSelected) {
+        setIsSandboxModalOpen(true);
+        return;
+      }
+
+      const details: PreOrderDetails = {
+        fulfillmentType,
+        customerName: safeName,
+        customerPhone: safePhone,
+        arrivalTime: sanitizeInput(arrivalTime, 64),
+        preferredZone: sanitizeInput(preferredZone, 80),
+        partySize,
+        deliveryNeighborhood: sanitizeInput(deliveryNeighborhood, 100),
+        deliveryAddress: safeAddress,
+        deliveryNote: sanitizeInput(deliveryNote, 200),
+        paymentMethod: sanitizeInput(paymentMethod, 80),
+        orderNotes: sanitizeInput(orderNotes, 300),
+      };
+
+      const whatsAppUrl = buildPreOrderWhatsAppUrl(items, subtotal, deliveryFee, grandTotal, details);
+
+      setConfirmedOrder({
+        referenceCode: orderRef,
+        whatsAppUrl,
+        total: grandTotal,
+        paymentStatus: "Pending Cash/POS at Table or Delivery",
+      });
+
+      window.open(whatsAppUrl, "_blank");
+    } catch (error) {
+      setOrderError(error instanceof Error ? error.message : "Unable to save your order. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setCurrentOrderRef(orderRef);
-
-    // Open the sandbox checkout for MoMo or Orange Money.
-    if (isSandboxSelected) {
-      setIsSandboxModalOpen(true);
-      return;
-    }
-
-    // Otherwise, dispatch to WhatsApp Concierge directly
-    const details: PreOrderDetails = {
-      fulfillmentType,
-      customerName: safeName,
-      customerPhone: safePhone,
-      arrivalTime: sanitizeInput(arrivalTime, 64),
-      preferredZone: sanitizeInput(preferredZone, 80),
-      partySize,
-      deliveryNeighborhood: sanitizeInput(deliveryNeighborhood, 100),
-      deliveryAddress: safeAddress,
-      deliveryNote: sanitizeInput(deliveryNote, 200),
-      paymentMethod: sanitizeInput(paymentMethod, 80),
-      orderNotes: sanitizeInput(orderNotes, 300),
-    };
-
-    const whatsAppUrl = buildPreOrderWhatsAppUrl(items, subtotal, deliveryFee, grandTotal, details);
-
-    setConfirmedOrder({
-      referenceCode: orderRef,
-      whatsAppUrl,
-      total: grandTotal,
-      paymentStatus: "Pending Cash/POS at Table or Delivery",
-    });
-
-    window.open(whatsAppUrl, "_blank");
-  };
-
-  const handleSandboxSuccess = (details: { transId: string; medium: string; phone: string }) => {
-    setIsSandboxModalOpen(false);
-
-    const orderDetails: PreOrderDetails = {
-      fulfillmentType,
-      customerName,
-      customerPhone,
-      arrivalTime,
-      preferredZone,
-      partySize,
-      deliveryNeighborhood,
-      deliveryAddress,
-      deliveryNote,
-      paymentMethod: `Sandbox Paid via ${details.medium} (${details.transId})`,
-      orderNotes: `${orderNotes ? orderNotes + " | " : ""}SANDBOX PAID (Transaction: ${details.transId})`,
-    };
-
-    const whatsAppUrl = buildPreOrderWhatsAppUrl(items, subtotal, deliveryFee, grandTotal, orderDetails);
-
-    setConfirmedOrder({
-      referenceCode: currentOrderRef || generateReferenceCode("EC-ORD"),
-      whatsAppUrl,
-      total: grandTotal,
-      paymentStatus: `Verified Paid via ${details.medium} (${details.transId})`,
-    });
   };
 
   return (
@@ -504,9 +480,9 @@ export const PreOrderDrawer: React.FC = () => {
                     <label className="text-xs font-semibold text-ice-300 uppercase tracking-wider">
                       4. Payment Gateway & Options
                     </label>
-                    <span className="text-[10px] text-emeraldSage-400 flex items-center gap-1 font-medium">
+                    <span className="text-[10px] text-amber-200 flex items-center gap-1 font-medium">
                       <ShieldCheck className="w-3 h-3" />
-                      <span>Sandbox Payment</span>
+                      <span>Sandbox Only — Not Live</span>
                     </span>
                   </div>
 
@@ -525,7 +501,7 @@ export const PreOrderDrawer: React.FC = () => {
                           <span className="font-semibold">{pm.name}</span>
                           {pm.isOnlineGateway && (
                             <span className="px-1.5 py-0.5 rounded bg-emeraldSage-500/20 text-emeraldSage-400 text-[9px] font-bold">
-                              Direct USSD
+                              Test Only
                             </span>
                           )}
                         </div>
@@ -552,14 +528,22 @@ export const PreOrderDrawer: React.FC = () => {
                     <span className="font-serif text-xl text-ivory">{formatFCFA(grandTotal)}</span>
                   </div>
 
+                  {orderError && (
+                    <p role="alert" className="text-xs text-red-300">
+                      {orderError}
+                    </p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full mt-3 py-3.5 rounded-xl bg-gradient-to-r from-emeraldSage-500 to-emeraldSage-600 hover:from-emeraldSage-400 text-ivory font-bold text-sm tracking-wide shadow-lg transition-all flex items-center justify-center gap-2"
+                    disabled={isSubmitting}
+                    className="w-full mt-3 py-3.5 rounded-xl bg-gradient-to-r from-emeraldSage-500 to-emeraldSage-600 hover:from-emeraldSage-400 text-ivory font-bold text-sm tracking-wide shadow-lg transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {isSandboxSelected ? (
+                    {isSubmitting ? (
+                      <span>Saving order...</span>
+                    ) : isSandboxSelected ? (
                       <>
                         <Zap className="w-4 h-4 text-momo" />
-                        <span>Pay {formatFCFA(grandTotal)} via MoMo / Orange Money</span>
+                        <span>Test MoMo / Orange Money (No Charge)</span>
                       </>
                     ) : (
                       <>
@@ -590,7 +574,7 @@ export const PreOrderDrawer: React.FC = () => {
         amount={grandTotal}
         customerName={customerName}
         customerPhone={customerPhone}
-        orderReference={currentOrderRef || generateReferenceCode("EC-ORD")}
+        orderReference={currentOrderRef}
         items={items.map((ci) => ({
           item_id: ci.item.id,
           quantity: ci.quantity,
@@ -599,7 +583,6 @@ export const PreOrderDrawer: React.FC = () => {
         }))}
         fulfillmentType={fulfillmentType}
         deliveryNeighborhood={deliveryNeighborhood}
-        onPaymentSuccess={handleSandboxSuccess}
       />
     </>
   );

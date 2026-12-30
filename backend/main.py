@@ -144,6 +144,11 @@ class UpdateStatusRequest(BaseModel):
     status: Literal["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED", "CONFIRMED"]
 
 
+class UpdateReservationStatusRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["CONFIRMED", "CANCELLED"]
+
+
 # ==================== AUTH DEPENDENCIES ====================
 
 def get_current_user(authorization: Optional[str] = Header(default=None)) -> dict:
@@ -309,34 +314,35 @@ async def sandbox_initiate(body: SandboxInitiateRequest, request: Request) -> di
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    amount_fcfa = 0
-    order_ref = ""
+    if not body.order_ref:
+        raise HTTPException(status_code=400, detail="A persisted order reference is required.")
+    try:
+        order_ref = validate_reference_code(body.order_ref)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-    if body.order_ref:
-        try:
-            order_ref = validate_reference_code(body.order_ref)
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+    with get_db() as conn:
+        order = conn.execute(
+            """
+            SELECT total_fcfa, customer_phone, payment_method, payment_status
+            FROM orders
+            WHERE reference_code = ?
+            """,
+            (order_ref,),
+        ).fetchone()
 
-        with get_db() as conn:
-            order = conn.execute(
-                "SELECT total_fcfa, customer_phone FROM orders WHERE reference_code = ?",
-                (order_ref,),
-            ).fetchone()
-        if order:
-            amount_fcfa = int(order["total_fcfa"])
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    if order["customer_phone"] != phone:
+        raise HTTPException(status_code=403, detail="Phone number does not match this order.")
+    if "sandbox" not in (order["payment_method"] or "").lower():
+        raise HTTPException(status_code=400, detail="Order is not configured for sandbox payment.")
+    if order["payment_status"] == "PAID":
+        raise HTTPException(status_code=409, detail="Order has already been paid.")
 
-    # If not found by order_ref, require authoritative items list
-    if amount_fcfa == 0:
-        if not body.items:
-            raise HTTPException(status_code=400, detail="Valid order_ref or items list is required.")
-        try:
-            _, _, amount_fcfa, _ = compute_authoritative_order_total(
-                body.items, body.fulfillment_type, body.delivery_neighborhood
-            )
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        order_ref = order_ref or f"EC-ORD-{secrets.token_hex(3).upper()}"
+    amount_fcfa = int(order["total_fcfa"])
+    if amount_fcfa < 100:
+        raise HTTPException(status_code=400, detail="Order total is below the minimum payment amount.")
 
     try:
         result = await initiate_sandbox_checkout(
@@ -421,6 +427,8 @@ def admin_dashboard(admin: dict = Depends(require_admin)) -> dict:
             dict(r)
             for r in conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50").fetchall()
         ]
+        order_count = conn.execute("SELECT COUNT(*) AS total FROM orders").fetchone()["total"]
+        reservation_count = conn.execute("SELECT COUNT(*) AS total FROM reservations").fetchone()["total"]
         revenue_row = conn.execute(
             "SELECT COALESCE(SUM(total_fcfa), 0) AS total_rev FROM orders WHERE payment_status = 'PAID'"
         ).fetchone()
@@ -428,8 +436,8 @@ def admin_dashboard(admin: dict = Depends(require_admin)) -> dict:
     return {
         "admin": admin["username"],
         "stats": {
-            "total_orders": len(orders),
-            "total_reservations": len(reservations),
+            "total_orders": order_count,
+            "total_reservations": reservation_count,
             "paid_revenue_fcfa": revenue_row["total_rev"] if revenue_row else 0,
         },
         "orders": orders,
@@ -462,7 +470,7 @@ def admin_update_order(
 @app.patch("/admin/reservations/{booking_code}")
 def admin_update_reservation(
     booking_code: str,
-    body: UpdateStatusRequest,
+    body: UpdateReservationStatusRequest,
     request: Request,
     admin: dict = Depends(require_admin),
 ) -> dict:

@@ -66,7 +66,7 @@ def run_security_audit_tests():
     assert health_res.headers.get("X-Frame-Options") == "DENY"
     assert health_res.headers.get("Cache-Control") == "no-store"
 
-    # 7. Authoritative server-side pricing + sandbox payment gateway
+    # 7. Authoritative pricing + sandbox payments must never settle themselves
     order_res = client.post(
         "/orders",
         headers=headers,
@@ -102,7 +102,29 @@ def run_security_audit_tests():
 
     status_res = client.get(f"/payments/sandbox/status/{pay_data['transId']}", headers=headers)
     assert status_res.status_code == 200
-    assert status_res.json()["status"] == "SUCCESSFUL"
+    assert status_res.json()["status"] == "CREATED"
+    assert status_res.json()["isSimulation"] is True
+    dashboard = client.get(
+        "/admin/dashboard",
+        headers={**headers, "Authorization": f"Bearer {tok}"},
+    ).json()
+    created_order = next(
+        order for order in dashboard["orders"]
+        if order["reference_code"] == order_data["reference_code"]
+    )
+    assert created_order["payment_status"] == "PENDING"
+
+    mismatched_phone_res = client.post(
+        "/payments/sandbox/initiate",
+        headers=headers,
+        json={
+            "order_ref": order_data["reference_code"],
+            "customer_name": "Bessong Divine",
+            "customer_phone": "670999999",
+            "provider": "MTN",
+        },
+    )
+    assert mismatched_phone_res.status_code == 403
 
     # 8. Internal secret enforcement
     if BACKEND_INTERNAL_SECRET:

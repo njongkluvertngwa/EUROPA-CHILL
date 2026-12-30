@@ -60,27 +60,10 @@ async def query_sandbox_payment_status(trans_id: str) -> dict:
     if not row:
         return {"transId": trans_id, "status": "NOT_FOUND", "amount": 0}
 
-    now = datetime.now(timezone.utc).isoformat()
-    financial_id = row["financial_trans_id"] or (
-        f"{row['provider']}-SANDBOX-{secrets.randbelow(90000000) + 10000000}"
-    )
-    with get_db() as conn:
-        conn.execute(
-            """
-            UPDATE payments
-            SET status = 'SUCCESSFUL', financial_trans_id = ?, updated_at = ?
-            WHERE trans_id = ?
-            """,
-            (financial_id, now, trans_id),
-        )
-        conn.execute(
-            "UPDATE orders SET payment_status = 'PAID' WHERE reference_code = ?",
-            (row["order_ref"],),
-        )
-
     return {
         "transId": trans_id,
-        "status": "SUCCESSFUL",
+        "status": row["status"],
         "amount": row["amount_fcfa"],
-        "financialTransId": financial_id,
+        "financialTransId": row["financial_trans_id"],
+        "isSimulation": bool(row["is_simulation"]),
     }
